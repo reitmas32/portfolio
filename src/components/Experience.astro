@@ -1,0 +1,234 @@
+---
+import { getContent } from '../data';
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const { experience } = getContent(lang);
+const t = useTranslations(lang);
+import { brandColors } from './icons';
+---
+
+<section id="experiencia" class="scroll-mt-8 px-6 py-24 sm:px-12 lg:px-20 lg:py-32">
+  <div class="reveal mx-auto max-w-5xl">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <h2 class="section-title">{t('exp.title')}</h2>
+      <a
+        href="https://www.linkedin.com/in/rafaelzr"
+        target="_blank"
+        rel="noreferrer"
+        class="text-sm text-ink-500 transition hover:text-[#0A66C2]"
+      >{t('exp.linkedin')}</a>
+    </div>
+
+    <ol class="relative mt-14 border-l border-ink-800">
+      {
+        experience.map((e, i) => (
+          <li
+            class="group relative grid gap-2 pb-12 pl-8 last:pb-0 sm:grid-cols-[180px_1fr] sm:gap-8 sm:pl-10"
+            style={`--accent:${brandColors[e.tags?.[0] ?? ''] ?? '#fafafa'}`}
+          >
+            <span
+              class:list={[
+                'absolute -left-[5px] top-1.5 h-2.5 w-2.5 rounded-full border transition duration-300 group-hover:scale-150 group-hover:border-(--accent) group-hover:bg-(--accent)',
+                e.current ? 'border-ink-50 bg-ink-50' : 'border-ink-500 bg-ink-900',
+              ]}
+            />
+            <p class="font-mono text-xs uppercase tracking-wider text-ink-500 sm:pt-1">{e.period}</p>
+            <div class="relative -mx-4 -my-3 rounded-lg px-4 py-3 transition duration-300 group-hover:bg-ink-850">
+              <button
+                type="button"
+                data-exp-open={`exp-${i}`}
+                aria-haspopup="dialog"
+                aria-label={t('exp.detailsOf', { title: e.title, company: e.company })}
+                class="absolute inset-0 z-10 cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-(--accent)"
+              ></button>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span class="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg border border-ink-700 bg-ink-850 transition duration-300 group-hover:border-(--accent)/60">
+                  {
+                    e.logo ? (
+                      <img src={e.logo} alt={t('exp.logoOf', { company: e.company })} class="h-full w-full object-contain" width="36" height="36" loading="lazy" />
+                    ) : (
+                      <span aria-hidden="true" class="font-mono text-[11px] font-semibold text-ink-300">
+                        {e.company.split(/[\s,]+/).filter((w) => /^[A-ZÁÉÍÓÚ]/.test(w)).slice(0, 2).map((w) => w[0]).join('')}
+                      </span>
+                    )
+                  }
+                </span>
+                <h3 class="text-lg font-medium text-ink-50">{e.title}</h3>
+                <span class="text-ink-600">·</span>
+                <span class="text-ink-200 transition group-hover:text-(--accent)">{e.company}</span>
+                {
+                  e.current && (
+                    <span class="rounded-full border border-ink-600 px-2 py-0.5 text-[10px] uppercase tracking-widest text-ink-300">
+                      {t('exp.current')}
+                    </span>
+                  )
+                }
+              </div>
+              {e.mode && <p class="mt-1 text-xs text-ink-500">{e.mode}</p>}
+              <p class="mt-3 max-w-2xl text-sm leading-relaxed text-ink-300">{e.description}</p>
+              {
+                e.tags && (
+                  <ul class="mt-4 flex flex-wrap gap-1.5">
+                    {e.tags.map((t) => (
+                      <li
+                        style={`--tc:${brandColors[t] ?? '#d4d4d4'}`}
+                        class="rounded-full border border-ink-700 px-2.5 py-0.5 text-[11px] text-ink-400 transition group-hover:border-(--tc)/50 group-hover:text-(--tc)"
+                      >
+                        {t}
+                      </li>
+                    ))}
+                  </ul>
+                )
+              }
+              <p class="mt-3 text-xs text-ink-500 transition group-hover:text-(--accent)">{t('exp.details')}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+
+  {
+    experience.map((e, i) => (
+      <dialog
+        id={`exp-${i}`}
+        class="exp-dialog m-auto w-[min(92vw,40rem)] rounded-2xl border border-ink-700 bg-ink-900 p-0 text-ink-200 shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-sm"
+        style={`--accent:${brandColors[e.tags?.[0] ?? ''] ?? '#fafafa'}`}
+        aria-labelledby={`exp-${i}-title`}
+      >
+        <div class="h-1 w-full bg-(--accent)" />
+        <div class="p-6 sm:p-8">
+          <div class="flex items-start gap-4">
+            {e.logo && (
+              <img src={e.logo} alt="" class="h-12 w-12 shrink-0 rounded-xl border border-ink-700 object-contain" width="48" height="48" />
+            )}
+            <div class="min-w-0 flex-1">
+              <p class="font-mono text-xs uppercase tracking-wider text-ink-500">{e.period}</p>
+              <h3 id={`exp-${i}-title`} class="mt-1 text-xl font-medium text-ink-50">{e.title}</h3>
+              <p class="text-(--accent)">{e.company}</p>
+              {e.mode && <p class="mt-1 text-xs text-ink-500">{e.mode}</p>}
+            </div>
+            <button
+              type="button"
+              data-exp-close
+              aria-label={t('exp.close')}
+              class="rounded-full p-2 text-ink-400 transition hover:bg-ink-800 hover:text-ink-50"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12" /></svg>
+            </button>
+          </div>
+          <p class="mt-6 text-sm leading-relaxed text-ink-300">{e.description}</p>
+          {
+            e.details && (
+              <ul class="mt-5 space-y-2.5">
+                {e.details.map((d, j) => (
+                  <li class="exp-detail flex gap-3 text-sm leading-relaxed text-ink-200" style={`--d:${120 + j * 60}ms`}>
+                    <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-(--accent)" />
+                    {d}
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+          {
+            e.tags && (
+              <ul class="mt-6 flex flex-wrap gap-1.5">
+                {e.tags.map((t) => (
+                  <li
+                    style={`--tc:${brandColors[t] ?? '#d4d4d4'}`}
+                    class="rounded-full border border-(--tc)/50 px-2.5 py-0.5 text-[11px] text-(--tc)"
+                  >
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        </div>
+      </dialog>
+    ))
+  }
+</section>
+
+<style>
+  .exp-dialog[open] {
+    animation: exp-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+  .exp-dialog[open]::backdrop {
+    animation: exp-fade 250ms ease-out;
+  }
+  .exp-dialog.closing {
+    animation: exp-out 180ms ease-in forwards;
+  }
+  .exp-dialog.closing::backdrop {
+    animation: exp-fade 180ms ease-in reverse forwards;
+  }
+  .exp-dialog[open] .exp-detail {
+    opacity: 0;
+    animation: exp-item 300ms ease-out var(--d) forwards;
+  }
+  @keyframes exp-in {
+    from { opacity: 0; transform: translateY(16px) scale(0.96); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes exp-out {
+    to { opacity: 0; transform: translateY(8px) scale(0.97); }
+  }
+  @keyframes exp-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes exp-item {
+    from { opacity: 0; transform: translateX(-6px); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .exp-dialog[open],
+    .exp-dialog.closing,
+    .exp-dialog[open]::backdrop,
+    .exp-dialog[open] .exp-detail {
+      animation: none;
+      opacity: 1;
+    }
+  }
+</style>
+
+<script>
+  function closeDialog(d: HTMLDialogElement) {
+    if (!d.open || d.classList.contains('closing')) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return d.close();
+    d.classList.add('closing');
+    d.addEventListener(
+      'animationend',
+      () => {
+        d.classList.remove('closing');
+        d.close();
+      },
+      { once: true },
+    );
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-exp-open]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const d = document.getElementById(btn.dataset.expOpen!) as HTMLDialogElement | null;
+      d?.showModal();
+    });
+  });
+
+  document.querySelectorAll<HTMLDialogElement>('.exp-dialog').forEach((d) => {
+    d.querySelector('[data-exp-close]')?.addEventListener('click', () => closeDialog(d));
+    // Clic fuera del contenido (en el backdrop) cierra el diálogo.
+    d.addEventListener('click', (ev) => {
+      if (ev.target === d) closeDialog(d);
+    });
+    // Esc: animar el cierre en lugar de cerrar de golpe.
+    d.addEventListener('cancel', (ev) => {
+      ev.preventDefault();
+      closeDialog(d);
+    });
+  });
+</script>

@@ -1,0 +1,50 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from './Header';
+import Hero from './Hero.astro';
+import About from './About.astro';
+import Projects from './Projects';
+import Skills from './Skills.astro';
+import Experience from './Experience.astro';
+import Contact from './Contact.astro';
+import Cube from './Cube.astro';
+import { getContent } from '../data';
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const { site } = getContent(lang);
+const t = useTranslations(lang);
+---
+
+<Layout lang={lang}>
+  <div class="relative overflow-x-clip px-3 py-10 sm:px-8 sm:py-16 lg:px-16 lg:py-20">
+    <!-- Cubos que flotan sobre el marco, como en la referencia -->
+    <Cube size={78} shade="#e5e5e5" class="right-[5%] top-2 z-20 hidden sm:block" />
+    <Cube size={34} shade="#2b2b2b" class="left-[48%] top-[700px] z-20 hidden lg:block" slow delay={2} />
+    <div class="pointer-events-none absolute right-[2%] top-48 z-20 hidden h-16 w-16 animate-float-slow place-items-center rounded-full bg-gradient-to-br from-ink-200 to-ink-500 font-mono text-sm font-bold text-ink-950 shadow-2xl lg:grid" aria-hidden="true">
+      {'</>'}
+    </div>
+
+    <main class="frame mx-auto max-w-[1440px]">
+      <Header client:load lang={lang} />
+      <Hero lang={lang} />
+      <About lang={lang} />
+      <section id="proyectos" class="reveal scroll-mt-8 py-24 lg:py-32">
+        <Projects client:visible lang={lang} />
+      </section>
+      <Skills lang={lang} />
+      <Experience lang={lang} />
+      <Contact lang={lang} />
+      <footer class="border-t border-ink-800 px-6 py-10 text-center text-xs text-ink-500 sm:px-12">
+        © {new Date().getFullYear()} {site.name} · {t('footer.made')}
+      </footer>
+    </main>
+
+    <Cube size={64} shade="#d4d4d4" class="bottom-2 left-[12%] z-20 hidden sm:block" delay={1} />
+    <Cube size={40} shade="#a3a3a3" class="-bottom-6 left-[22%] z-20 hidden sm:block" slow delay={3} />
+    <Cube size={70} shade="#262626" class="bottom-0 right-[8%] z-20 hidden md:block" slow />
+  </div>
+</Layout>

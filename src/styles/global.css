@@ -1,0 +1,137 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  /* Solo blanco, negro y grises */
+  --color-ink-950: #0b0b0b;
+  --color-ink-900: #141414;
+  --color-ink-850: #1a1a1a;
+  --color-ink-800: #222222;
+  --color-ink-700: #2e2e2e;
+  --color-ink-600: #3d3d3d;
+  --color-ink-500: #5c5c5c;
+  --color-ink-400: #8a8a8a;
+  --color-ink-300: #b0b0b0;
+  --color-ink-200: #d4d4d4;
+  --color-ink-100: #ececec;
+  --color-ink-50: #fafafa;
+
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-float-slow: float 11s ease-in-out infinite;
+  --animate-blink: blink 1s steps(1) infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-14px) rotate(6deg); }
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-ink-950 font-sans text-ink-100 antialiased;
+  }
+  ::selection {
+    @apply bg-ink-50 text-ink-950;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-4 outline-ink-50;
+  }
+}
+
+@layer components {
+  /* Marco con borde degradado, como el del diseño de referencia */
+  .frame {
+    position: relative;
+    border-radius: 1.75rem;
+    background: var(--color-ink-900);
+    /* El contenido (carrusel) se recorta dentro del marco */
+    overflow: clip;
+  }
+  .frame::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 10; /* el borde se pinta encima: las tarjetas pasan "por debajo" */
+    padding: 10px;
+    border-radius: inherit;
+    background: linear-gradient(160deg, #e5e5e5 0%, #6b6b6b 30%, #262626 65%, #0b0b0b 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  @media (max-width: 640px) {
+    .frame::before { padding: 5px; }
+    .frame { border-radius: 1.25rem; }
+  }
+
+  .btn {
+    @apply inline-flex items-center gap-2 rounded-md bg-ink-50 px-4 py-2 text-sm font-medium text-ink-950 transition hover:bg-ink-300;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center gap-2 rounded-md border border-ink-600 px-4 py-2 text-sm font-medium text-ink-100 transition hover:border-ink-50 hover:text-ink-50;
+  }
+
+  .section-title {
+    @apply text-3xl font-medium tracking-tight text-ink-50 sm:text-4xl;
+  }
+
+  /* Cubo 3D en CSS */
+  .cube {
+    --s: 48px;
+    width: var(--s);
+    height: var(--s);
+    position: absolute;
+    transform-style: preserve-3d;
+    pointer-events: none;
+  }
+  .cube .spin {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform: rotateX(-24deg) rotateY(38deg);
+  }
+  .cube .face {
+    position: absolute;
+    inset: 0;
+    background: var(--c, #d4d4d4);
+  }
+  .cube .f1 { transform: translateZ(calc(var(--s) / 2)); filter: brightness(1); }
+  .cube .f2 { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); filter: brightness(0.72); }
+  .cube .f3 { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); filter: brightness(1.18); }
+  .cube .f4 { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); filter: brightness(0.6); }
+  .cube .f5 { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); filter: brightness(0.85); }
+  .cube .f6 { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); filter: brightness(0.5); }
+
+  /* Aparición al hacer scroll */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+}

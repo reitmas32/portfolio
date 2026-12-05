@@ -1,0 +1,67 @@
+---
+import { getContent } from '../data';
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const { site } = getContent(lang);
+const t = useTranslations(lang);
+import { Icon, brandColors } from './icons';
+import HeroScene from './HeroScene';
+const [first, ...rest] = site.name.split(' ');
+---
+
+<section id="inicio" class="relative grid min-h-[calc(100svh-7rem)] grid-cols-1 items-center gap-16 px-6 pb-16 pt-12 sm:px-12 lg:grid-cols-[auto_1fr_1fr] lg:gap-10 lg:px-20 lg:pb-24">
+  <!-- Barra lateral de redes -->
+  <aside class="hidden h-full flex-col items-center justify-between py-6 lg:flex">
+    <span></span>
+    <ul class="flex flex-col gap-7">
+      {
+        site.socials.map((s) => (
+          <li>
+            <a href={s.url} target="_blank" rel="noreferrer" aria-label={s.label} style={`--brand:${brandColors[s.icon]}`} class="text-ink-300 transition hover:-translate-y-0.5 hover:text-(--brand) inline-block">
+              <Icon name={s.icon} set="social" className="h-5 w-5" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <a href="#sobre-mi" class="flex flex-col items-center gap-3 text-xs text-ink-500 transition hover:text-ink-50">
+      <span class="[writing-mode:vertical-rl] rotate-180 tracking-widest">{t('hero.scroll')}</span>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="animate-bounce"><path d="m6 9 6 6 6-6"></path></svg>
+    </a>
+  </aside>
+
+  <div class="lg:pl-10">
+    <p class="mb-6 flex items-center gap-4 text-ink-200">
+      <span class="h-px w-8 bg-ink-200"></span> {t('hero.hello')}
+    </p>
+    <h1 class="text-5xl leading-[1.05] tracking-tight text-ink-50 sm:text-6xl xl:text-7xl">
+      <span class="font-extralight">{t('hero.iam')} </span><span class="font-semibold">{first}</span><br />
+      <span class="font-semibold">{rest.join(' ')}</span>
+    </h1>
+    <p class="mt-6 max-w-md text-lg text-ink-300">{site.role} {t('hero.in')} {site.location}.</p>
+    <p class="mt-2 max-w-md text-sm leading-relaxed text-ink-500">{site.tagline}</p>
+    <div class="mt-10 flex flex-wrap gap-3">
+      <a href="#sobre-mi" class="btn">{t('hero.aboutMe')}</a>
+      <a href="#proyectos" class="btn-ghost">{t('hero.projects')}</a>
+    </div>
+    <ul class="mt-10 flex gap-6 lg:hidden">
+      {
+        site.socials.map((s) => (
+          <li>
+            <a href={s.url} target="_blank" rel="noreferrer" aria-label={s.label} style={`--brand:${brandColors[s.icon]}`} class="text-ink-300 transition hover:text-(--brand)">
+              <Icon name={s.icon} set="social" className="h-5 w-5" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="relative lg:pr-6">
+    <HeroScene client:load />
+  </div>
+</section>

@@ -1,0 +1,11 @@
+node_modules
+dist
+.astro
+.git
+.github
+.env
+.env.*
+.DS_Store
+npm-debug.log*
+Dockerfile
+.dockerignore

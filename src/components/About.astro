@@ -1,0 +1,63 @@
+---
+import { getContent } from '../data';
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const { about, site } = getContent(lang);
+const t = useTranslations(lang);
+import Cube from './Cube.astro';
+---
+
+<section id="sobre-mi" class="relative scroll-mt-8 px-6 py-24 sm:px-12 lg:px-20 lg:py-32">
+  <Cube size={26} shade="#3a3a3a" class="left-[6%] top-10 hidden md:block" slow />
+  <Cube size={46} shade="#e5e5e5" class="right-[8%] bottom-24 hidden md:block" delay={1.5} />
+
+  <div class="reveal mx-auto grid max-w-6xl items-center gap-14 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-20">
+    <div class="relative mx-auto w-full max-w-sm">
+      <div class="absolute -inset-3 translate-x-5 translate-y-5 border border-ink-600"></div>
+      <div class="relative aspect-[4/5] overflow-hidden bg-ink-200">
+        <img
+          src="/profile-talk.webp"
+          alt={`${site.name} ${t('about.photoAlt')}`}
+          class="h-full w-full object-cover object-top"
+          loading="lazy"
+          width="561"
+          height="598"
+        />
+      </div>
+    </div>
+
+    <div>
+      <h2 class="section-title">{t('about.title')}</h2>
+      <p class="mt-10 text-3xl font-medium leading-tight tracking-tight sm:text-4xl">
+        <span class="text-ink-500">{about.headline[0]}</span>
+        <span class="text-ink-50"> {about.headline[1]}</span>
+      </p>
+      <div class="mt-8 space-y-4 text-[15px] leading-relaxed text-ink-300">
+        {
+          about.paragraphs.map((p) => (
+            <p>
+              {p.split(/\*\*(.+?)\*\*/).map((part, i) =>
+                i % 2 ? <strong class="font-medium text-ink-50">{part}</strong> : part,
+              )}
+            </p>
+          ))
+        }
+      </div>
+      <dl class="mt-10 grid grid-cols-3 gap-4 border-t border-ink-800 pt-8">
+        {
+          about.stats.map((s) => (
+            <div>
+              <dt class="sr-only">{s.label}</dt>
+              <dd class="text-3xl font-semibold tracking-tight text-ink-50">{s.value}</dd>
+              <dd class="mt-1 text-xs text-ink-500">{s.label}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>

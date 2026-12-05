@@ -1,0 +1,31 @@
+---
+import { getContent } from '../data';
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const { skills } = getContent(lang);
+const t = useTranslations(lang);
+import { Icon, brandColors } from './icons';
+---
+
+<section id="skills" class="scroll-mt-8 px-6 py-24 sm:px-12 lg:px-20 lg:py-32">
+  <div class="reveal mx-auto max-w-5xl">
+    <h2 class="section-title text-center">{t('skills.title')}</h2>
+    <p class="mx-auto mt-3 max-w-md text-center text-sm text-ink-500">
+      {t('skills.subtitle')}
+    </p>
+    <ul class="mt-16 grid grid-cols-3 gap-x-4 gap-y-12 sm:grid-cols-6">
+      {
+        skills.map((s) => (
+          <li class="group flex flex-col items-center gap-3" style={`--brand:${brandColors[s] ?? '#fafafa'}`}>
+            <Icon name={s} set="skill" className="h-10 w-10 text-ink-300 transition duration-300 group-hover:-translate-y-1 group-hover:scale-110 group-hover:text-(--brand) group-hover:drop-shadow-[0_0_18px_var(--brand)] sm:h-11 sm:w-11" />
+            <span class="text-xs text-ink-500 transition group-hover:text-(--brand)">{s}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

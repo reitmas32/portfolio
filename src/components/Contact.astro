@@ -1,0 +1,57 @@
+---
+import { getContent } from '../data';
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const { site } = getContent(lang);
+const t = useTranslations(lang);
+import { Icon, brandColors } from './icons';
+import ContactForm from './ContactForm';
+---
+
+<section id="contacto" class="scroll-mt-8 px-6 py-24 sm:px-12 lg:px-20 lg:py-32">
+  <div class="reveal mx-auto grid max-w-6xl items-center gap-14 md:grid-cols-2 md:gap-20">
+    <div>
+      <div class="mb-8 grid h-14 w-14 place-items-center rounded-full bg-ink-200 font-mono text-lg font-bold text-ink-950">
+        RZ
+      </div>
+      <h2 class="section-title">{t('contact.title')}</h2>
+      <p class="mt-6 max-w-sm text-sm leading-relaxed text-ink-300">
+        {t('contact.text')}
+      </p>
+      <ul class="mt-8 flex gap-5">
+        {
+          site.socials.map((s) => (
+            <li>
+              <a href={s.url} target="_blank" rel="noreferrer" aria-label={s.label} style={`--brand:${brandColors[s.icon]}`} class="text-ink-300 transition hover:-translate-y-0.5 hover:text-(--brand) inline-block">
+                <Icon name={s.icon} set="social" className="h-5 w-5" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <dl class="mt-8 space-y-2 text-sm">
+        {
+          site.email && (
+            <div class="flex gap-3">
+              <dt class="w-20 font-semibold text-ink-50">{t('contact.email')}</dt>
+              <dd><a href={`mailto:${site.email}`} class="text-ink-300 hover:text-ink-50">{site.email}</a></dd>
+            </div>
+          )
+        }
+        <div class="flex gap-3">
+          <dt class="w-20 font-semibold text-ink-50">GitHub:</dt>
+          <dd><a href="https://github.com/reitmas32" class="text-ink-300 hover:text-ink-50">@reitmas32</a></dd>
+        </div>
+        <div class="flex gap-3">
+          <dt class="w-20 font-semibold text-ink-50">{t('contact.location')}</dt>
+          <dd class="text-ink-300">{site.location}</dd>
+        </div>
+      </dl>
+    </div>
+    <ContactForm client:visible lang={lang} />
+  </div>
+</section>
